@@ -1,0 +1,334 @@
+:root {
+    --tank-color-1-main: #28a745;   /* Ярко-зеленый */
+    --tank-color-1-dark: #218838;   /* Темно-зеленый */
+    --tank-color-2-main: #007bff;   /* Ярко-синий */
+    --tank-color-2-dark: #0069d9;   /* Темно-синий */
+
+    --bullet-color: #ffeb3b;        /* Желтая пуля */
+    --wall-color: #5a4239;          /* Темно-коричневый */
+    --bg-color: #212529;            /* Темно-серый фон */
+    --accent-color: #6610f2;        /* Фиолетовый акцент */
+    --explosion-color: #ff5722;     /* Оранжевый взрыв */
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--bg-color);
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0,0,0,.1) 0%, transparent 10%),
+        radial-gradient(circle at 90% 80%, rgba(0,0,0,.1) 0%, transparent 10%);
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden; /* Чтобы не было скролла от взрывов */
+}
+
+h1 {
+    color: var(--accent-color);
+    text-shadow: 0 0 10px var(--accent-color);
+    margin-bottom: 20px;
+    font-size: 2.5em;
+    letter-spacing: 2px;
+}
+
+#game-info {
+    display: flex;
+    gap: 60px;
+    margin-bottom: 20px;
+    font-size: 1.4em;
+    font-weight: bold;
+}
+
+.player-score {
+    padding: 8px 15px;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    min-width: 200px;
+    text-align: center;
+}
+#score1 { color: var(--tank-color-1-main); }
+#score2 { color: var(--tank-color-2-main); }
+
+
+/* Игровой контейнер */
+#game-container {
+    width: 800px; 
+    height: 600px; 
+    border: 5px solid var(--accent-color);
+    box-shadow: 0 0 20px rgba(102, 16, 242, 0.7); /* Свечение рамки */
+    background-color: #444;
+    position: relative;
+    overflow: hidden;
+    /* Фоновая сетка */
+    background-image: 
+        linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Общий класс для игровых объектов */
+.game-object {
+    position: absolute;
+    box-sizing: border-box; /* Для удобства расчета размеров с border */
+}
+
+/* Стена */
+.wall {
+    background: linear-gradient(135deg, var(--wall-color) 0%, darken(var(--wall-color), 10%) 100%);
+    border: 2px solid #3e2723;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
+    border-radius: 3px;
+    z-index: 10;
+}
+
+/* Базы */
+.base {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border: 3px dashed rgba(255,255,255,0.3);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8em;
+    font-weight: bold;
+    color: rgba(255,255,255,0.7);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+.player1-base { background-color: rgba(40, 167, 69, 0.1); }
+.player2-base { background-color: rgba(0, 123, 255, 0.1); }
+
+/* Флаги */
+.flag {
+    width: 20px;
+    height: 30px;
+    position: absolute;
+    z-index: 20;
+    border-radius: 2px;
+    box-shadow: 0 0 15px 5px rgba(255,255,0,0.7); /* Желтое свечение */
+    animation: pulse 1.5s infinite alternate; /* Анимация пульсации */
+}
+.player1-flag { background-color: var(--tank-color-1-main); border: 2px solid rgba(255,255,255,0.8); }
+.player2-flag { background-color: var(--tank-color-2-main); border: 2px solid rgba(255,255,255,0.8); }
+
+@keyframes pulse {
+    from { transform: scale(1); opacity: 1; }
+    to { transform: scale(1.05); opacity: 0.9; }
+}
+
+/* Танки */
+.tank {
+    width: 40px;
+    height: 40px;
+    position: absolute;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s linear, opacity 0.3s ease; /* Плавное движение и исчезновение */
+    box-shadow: 0 0 15px rgba(255,255,255,0.3);
+    z-index: 30; /* Танки поверх всего */
+}
+#tank1 { 
+    background: linear-gradient(135deg, var(--tank-color-1-main) 0%, var(--tank-color-1-dark) 100%); 
+}
+#tank2 { 
+    background: linear-gradient(135deg, var(--tank-color-2-main) 0%, var(--tank-color-2-dark) 100%); 
+}
+
+/* Дуло танка */
+.tank .barrel {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 20px;
+    height: 8px;
+    background-color: #666;
+    transform: translateY(-50%);
+    border-radius: 0 4px 4px 0;
+    box-shadow: inset 0 0 3px rgba(0,0,0,0.5);
+    transition: transform 0.1s linear;
+}
+
+/* Индикатор возрождения */
+.respawn-timer {
+    position: absolute;
+    top: -20px;
+    width: 100%;
+    text-align: center;
+    font-size: 0.7em;
+    color: #fff;
+    font-weight: bold;
+    display: none; /* Скрыт по умолчанию */
+}
+.respawn-timer.active {
+    display: block;
+    animation: fadePulse 1s infinite alternate;
+}
+@keyframes fadePulse {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+}
+
+/* Индикатор перезарядки */
+.reload-indicator {
+    position: absolute;
+    bottom: -10px; /* Под танком */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px; /* Ширина индикатора */
+    height: 5px;
+    background-color: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    overflow: hidden;
+    display: none; /* Скрыт по умолчанию */
+}
+.reload-indicator.active {
+    display: block;
+}
+.reload-indicator::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background-color: var(--bullet-color);
+    width: 0%; /* Наполняется JS */
+    transition: width linear; /* Плавное заполнение */
+}
+
+/* Снаряд */
+.bullet {
+    width: 8px;
+    height: 8px;
+    background-color: var(--bullet-color);
+    border-radius: 50%;
+    z-index: 10;
+    box-shadow: 0 0 10px 3px var(--bullet-color); /* Свечение пули */
+}
+
+/* Эффекты взрыва */
+.explosion {
+    position: absolute;
+    background-color: var(--explosion-color);
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0);
+    animation: explode 0.5s forwards;
+    z-index: 100;
+}
+@keyframes explode {
+    from { transform: scale(0); opacity: 1; }
+    to { transform: scale(2); opacity: 0; }
+}
+
+/* Эффекты рикошета */
+.ricochet-spark {
+    position: absolute;
+    background-color: #ffffff;
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0);
+    animation: spark 0.3s forwards;
+    z-index: 90;
+}
+@keyframes spark {
+    from { transform: scale(0); opacity: 1; }
+    to { transform: scale(1.5); opacity: 0; }
+}
+
+/* Оверлей меню */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 500; /* Поверх всего */
+    backdrop-filter: blur(5px); /* Размытие фона */
+}
+
+.overlay.active {
+    display: flex;
+}
+
+#message-title {
+    font-size: 3em;
+    color: #fff;
+    margin-bottom: 20px;
+    text-shadow: 0 0 15px var(--accent-color);
+}
+#message-text {
+    font-size: 1.2em;
+    line-height: 1.6;
+    max-width: 600px;
+    color: rgba(255,255,255,0.8);
+}
+#message-text strong {
+    color: #fff;
+}
+#message-text span {
+    color: var(--tank-color-1-main); /* Для имени игрока 1 */
+}
+#message-text span.p2 {
+    color: var(--tank-color-2-main); /* Для имени игрока 2 */
+}
+
+
+/* Кнопки */
+button {
+    margin: 25px;
+    padding: 12px 30px;
+    font-size: 1.3em;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--tank-color-1-main) 0%, var(--tank-color-2-main) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+button:hover {
+    background: linear-gradient(90deg, var(--tank-color-2-main) 0%, var(--tank-color-1-main) 100%);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Тексты сообщений в игре */
+.game-announcement {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-size: 3em;
+    font-weight: bold;
+    text-shadow: 0 0 15px var(--accent-color);
+    opacity: 0;
+    animation: fadeOutUp 1.5s forwards;
+    z-index: 400;
+}
+@keyframes fadeOutUp {
+    0% { opacity: 0; transform: translate(-50%, -30%); }
+    20% { opacity: 1; transform: translate(-50%, -50%); }
+    80% { opacity: 1; transform: translate(-50%, -70%); }
+    100% { opacity: 0; transform: translate(-50%, -100%); }
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💥 Tank Battle Extreme (2 Игрока)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1><i class="fas fa-crosshairs"></i> Танковая битва: Экстрим (2 Игрока)</h1>
+    
+    <div id="game-info">
+        <div id="score1" class="player-score">Игрок 1 (Зеленый): 0</div>
+        <div id="score2" class="player-score">Игрок 2 (Синий): 0</div>
+    </div>
+
+    <div id="game-container">
+        <div id="tank1" class="game-object tank">
+            <div class="barrel"></div>
+            <div class="respawn-timer"></div>
+            <div class="reload-indicator"></div>
+        </div>
+        <div id="tank2" class="game-object tank">
+            <div class="barrel"></div>
+            <div class="respawn-timer"></div>
+            <div class="reload-indicator"></div>
+        </div>
+        
+        <div id="base1" class="base player1-base"></div>
+        <div id="base2" class="base player2-base"></div>
+
+        <div id="flag1" class="game-object flag player1-flag"></div>
+        <div id="flag2" class="game-object flag player2-flag"></div>
+        
+        <div id="game-message" class="overlay active">
+            <h2 id="message-title">Добро пожаловать в Tank Battle Extreme!</h2>
+            <p id="message-text">
+                **Игрок 1 (Зеленый):** Движение - **WASD**. Стрельба - **Q**. <br>
+                **Игрок 2 (Синий):** Движение - **Стрелки**. Стрельба - **M**. <br><br>
+                **Цель:** Захватите вражеский флаг и принесите его на свою базу! Первым до 5 очков!
+            </p>
+            <button id="start-button" onclick="startGame()">Начать битву</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
